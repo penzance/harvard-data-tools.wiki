@@ -1,24 +1,30 @@
 ## Harvard Data Tools
 The Harvard Data Tools project is an extract, transform and load system which takes data multiple sources, transforms them via a multi-step process, and stores them in an Amazon Redshift database warehouse for querying and further processing by pedagogical research data scientists.
 
-The process is designed to operate over many data sources, each of which is updated and processed (mostly) asynchronously. The data sources downloaded, normalized, transformed and enhanced, and are finally combined in Redshift. The high-level process for a single update of a single data stream is shown below:
-[[https://github.com/penzance/harvard-data-tools/blob/master/documentation/HighLevel.png|alt=HighLevel]]
 
+## Data Sources
+The project contains code to process and store data from a number of different platforms. Each data set is assigned a separate schema in Redshift, allowing multiple data sets to be generated from the same platform (for example, we can have one data set from edx.org, and another from edge.edx.org).
 
-## Data Sets
 * [Canvas](Canvas)
 * [EdX](EdX)
 * [Matterhorn](Matterhorn)
 
 ## Workflow
+
+[[https://github.com/penzance/harvard-data-tools/blob/master/documentation/HighLevel.png|alt=HighLevel]]
+
+The ETL process is designed to operate over many data sets, each of which is updated and processed (mostly) asynchronously. On every run, the data set is downloaded, normalized, transformed and enhanced and loaded into Redshift. 
+
+* [Infrastructure](Infrastructure)
+* [Run-level Working Data](Runs)
 * [Bootstrap](Bootstrap)
 * [Code Generation](CodeGeneration)
 * [Phase 0](Phase0)
 * [Pipeline Setup](PipelineSetup)
-* [Pipeline Run](DataPipeline)
-* [Redshift Load](RedshiftLoad)
 
 ## Data Pipeline
+[[https://github.com/penzance/harvard-data-tools/blob/master/documentation/PipelineOverview.png|alt=PipelineOverview]]
+* [Elastic Map Reduce (EMR) Setup](EMRSetup)
 * [Leases](Leases)
 * [Identity Management](Identity)
 * [Full Text Extraction](FullText)

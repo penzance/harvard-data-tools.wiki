@@ -2,50 +2,50 @@
 The Harvard Data Tools are an extract, transform and load system which takes data multiple sources, transforms them via a multi-step process, and stores them in an Amazon Redshift database warehouse for querying and further processing by pedagogical research data scientists.
 
 ## Data Sets
-* [Canvas](Datasets/Canvas)
-* [EdX](Datasets/EdX)
-* [Matterhorn](Datasets/Matterhorn)
+* [Canvas](Canvas)
+* [EdX](EdX)
+* [Matterhorn](Matterhorn)
 
 ## Workflow
 * [Bootstrap](Bootstrap)
-* [CodeGeneration](Code Generation)
-* [Phase0](Phase 0)
-* [PipelineSetup](Pipeline Setup)
-* [PipelineRun](Data Pipeline)
-* [RedshiftLoad](Redshift Load)
+* [Code Generation](CodeGeneration)
+* [Phase 0](Phase0)
+* [Pipeline Setup](PipelineSetup)
+* [Pipeline Run](DataPipeline)
+* [Redshift Load](RedshiftLoad)
 
 ## Data Pipeline
 * [Leases](Leases)
-* [Phase1](Phase 1 - Identity Management)
-* [Phase2](Phase 2 - Full Text Extraction)
-* [Phase2](Phase 3 - Data Transformation)
-* [RedshiftLoad](Storing to Redshift)
+* [Identity Management](Phase1)
+* [Full Text Extraction](Phase2)
+* [Data Transformation](Phase3)
+* [Storing to Redshift](RedshiftLoad)
 
 ## Code Generation
-* [Schemas](Data Schemas)
-* [CodeGenerator](Code Generators)
+* [Data Schemas](Schemas)
+* [Code Generators](CodeGenerators)
 
 ## Configuration
-* [SecureConfig](Secure Configuration)
-* [DatasetConfig](Dataset-Specific Configuration)
-* [S3Config](S3 Configuration)
-* [Lambda](Lambda Configuration)
-* [DynamoDB](DynamoDB Configuration)
-* [IAM](AWS IAM Configuration)
+* [Secure Configuration](SecureConfig)
+* [Dataset Configuration](DatasetConfig)
+* [S3 Configuration](S3Config)
+* [Lambda](Lambda)
+* [DynamoDB](DynamoDB)
+* [IAM](IAM)
 
 ## Code
-* [CodeStructure](Code Structure)
+* [Code Structure](CodeStructure)
 
 ## Redshift
-* [RedshiftCluster](Redshift Cluster)
-* [RedshiftLayout](Redshift Layout)
-* [RedshiftUsers](Redshift Users)
+* [Redshift Cluster](RedshiftCluster)
+* [Redshift Layout](RedshiftLayout)
+* [Redshift Users](RedshiftUsers)
 
 ## Monitoring and Administration
-* [HdtMonitor](Harvard Data Tools Monitor)
+* [Harvard Data Tools Monitor](https://github.com/penzance/hdt_monitor)
 * [Logging](Logging)
 
 ## Common Tasks
-* [AddDataset](Add a new dataset)
-* [AddUser](Add a new Redshift user)
-* [Megadump](Process an unusually-large data dump)
+* [Add a new dataset](AddDataset)
+* [Add a new Redshift user](AddUser)
+* [Process an unusually-large data dump](Megadump)

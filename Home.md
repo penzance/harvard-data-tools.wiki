@@ -24,7 +24,9 @@ The ETL process is designed to operate over many data sets, each of which is upd
 
 ## Data Pipeline
 The data pipeline step runs on Amazon's Elastic Map Reduce service, and performs the majority of the data processing. Each pipeline is dynamically generated to account for not only the data set that it is processing, but the specific tables that are present in the data dump. To keep the dependencies in the pipeline reasonable, the pipeline is split into several distinct phases.
+
 [[https://github.com/penzance/harvard-data-tools/blob/master/documentation/PipelineOverview.png|alt=PipelineOverview]]
+
 While the phases are not required for correctness, they make it easier to reason about the various steps that occur during the pipeline run.
 * [Elastic Map Reduce (EMR) Setup](EMRSetup)
 * [Leases](Leases)

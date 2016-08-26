@@ -1,5 +1,9 @@
 ## Harvard Data Tools
-The Harvard Data Tools are an extract, transform and load system which takes data multiple sources, transforms them via a multi-step process, and stores them in an Amazon Redshift database warehouse for querying and further processing by pedagogical research data scientists.
+The Harvard Data Tools project is an extract, transform and load system which takes data multiple sources, transforms them via a multi-step process, and stores them in an Amazon Redshift database warehouse for querying and further processing by pedagogical research data scientists.
+
+The process is designed to operate over many data sources, each of which is updated and processed (mostly) asynchronously. The data sources downloaded, normalized, transformed and enhanced, and are finally combined in Redshift. The high-level process for a single update of a single data stream is shown below:
+[[https://github.com/penzance/harvard-data-tools/blob/master/documentation/HighLevel.png|alt=HighLevel]]
+
 
 ## Data Sets
 * [Canvas](Canvas)

@@ -16,9 +16,9 @@ The Harvard Data Tools are an extract, transform and load system which takes dat
 
 ## Data Pipeline
 * [Leases](Leases)
-* [Identity Management](Phase1)
-* [Full Text Extraction](Phase2)
-* [Data Transformation](Phase3)
+* [Identity Management](Identity)
+* [Full Text Extraction](FullText)
+* [Data Transformation](Transform)
 * [Storing to Redshift](RedshiftLoad)
 
 ## Code Generation

@@ -2,9 +2,9 @@
 The Harvard Data Tools are an extract, transform and load system which takes data multiple sources, transforms them via a multi-step process, and stores them in an Amazon Redshift database warehouse for querying and further processing by pedagogical research data scientists.
 
 ## Data Sets
-* [Datasets/Canvas](Canvas)
-* [Datasets/EdX](EdX)
-* [Datasets/Matterhorn](Matterhorn)
+* [Canvas](Datasets/Canvas)
+* [EdX](Datasets/EdX)
+* [Matterhorn](Datasets/Matterhorn)
 
 ## Workflow
 * [Bootstrap](Bootstrap)

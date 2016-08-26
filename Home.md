@@ -57,5 +57,5 @@ The ETL process is designed to operate over many data sets, each of which is upd
 
 ## Common Tasks
 * [Add a new dataset](AddDataset)
-* [Add a new Redshift user](AddUser)
+* [Add a new Redshift user](AddUser) 
 * [Process an unusually-large data dump](Megadump)

@@ -1,0 +1,1 @@
+* Bidding for EC2 instances.

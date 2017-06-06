@@ -48,3 +48,14 @@ Once we have stripped out identifiers, we have the ability to add arbitrary data
 Since these jobs can transform the data tables in arbitrary ways, we have a mechanism by which tables can be created or modified in step with the Hadoop jobs. So in the Requests example above, we create a new `AdminRequests` table that we use to store automated requests. The extension schemas are implemented in the same way as schema overrides; new tables and fields are specified in a JSON document and then applied to the existing schema using map semantics. A given data set may have multiple extension schemas which can be applied in order, generating a series of modified data model classes. This allows Hadoop jobs to be serialized, with each job building on the output of the previous job.
 
 The code generator creates a new set of models for each transformation. The Canvas Data extension schema for Phase 2 is found at [schema/canvas/phase2_schema_additions.json](https://github.com/penzance/harvard-data-tools/blob/master/schema/canvas/phase2_schema_additions.json), and produces a set of model objects labeled as `Phase2`. Similarly, the schema extension document at [schema/canvas/phase3_schema_additions.json](https://github.com/penzance/harvard-data-tools/blob/master/schema/canvas/phase3_schema_additions.json) produces models labeled `Phase3`.
+
+## Redshift Tables
+The code generator supports building models for data that is read from the Redshift database as an input to the data pipeline. For example, we may want to use the previous day's Canvas `request` data to compute ongoing session information or per-user running totals. At present, the data pipeline does not support this functionality, but the schema specification and Redshift unload code generator are available in case it should ever be necessary.
+
+The Redshift unload schema specifies which tables should be unloaded before the pipeline starts to run. A sample Canvas Data unload schema can be found at [schema/canvas/phase0_redshift_tables.json](https://github.com/penzance/harvard-data-tools/blob/master/schema/canvas/phase0_redshift_tables.json), and has the following fields per table:
+* `description`: High-level description of the table, used for documentation.
+* `timestamp_column`: The column in the data that stores a timestamp for the record. This is used to determine which records to unload.
+* `days`: The number of days' worth of data to unload, based on the timestamp column.
+* `source_table`: The data schema for the table, as specified by a fully-transformed data schema document.
+* `exclude`: A set of fields to exclude from the unload operation. These fields will be null in the generated models.
+* `expire_after_phase`: The phase of the data pipeline after which this data is no longer available. By removing temporary input tables from the schema, we avoid generating SQL to load those tables into Redshift.

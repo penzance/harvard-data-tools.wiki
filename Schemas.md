@@ -30,7 +30,17 @@ The code generator produces a set of Java classes that represent the combination
 ## Identity Removal
 The second step in schema transformation is removing any personally-identifiable information (PII). We define PII as any field that either uniquely identifies an individual (such as name or e-mail address), or acts as a key into some external system that could uniquely identify an individual (such as Harvard University ID or a Canvas user ID). We split out this information into the `pii.identity_map` table in Redshift so that it is available on request, but is not part of the standard data set.
 
-Identifying fields are specified for each data set in an additional JSON schema file. The format of the identifier JSON document is described in the class documentation for (`IdentitySchema`)[https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/schema/identity/IdentitySchema.java]. 
+Identifying fields are specified for each data set in an additional JSON schema file. The format of the identifier JSON document is described in the class documentation for [`IdentitySchema`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/schema/identity/IdentitySchema.java). 
 The Canvas Data identifier specification file can be seen at [schema/canvas/phase1_identifiers.json](https://github.com/penzance/harvard-data-tools/blob/master/schema/canvas/phase1_identifiers.json).
 
 The code generator produces a second set of Java model classes that represent the `Phase0` models with PII fields replaced by `researchUuid` fields. These models are designated as `Phase1`. It also generates a set of Hadoop Map/Reduce jobs that will be used by the identity management stages of the data pipeline to transform `Phase0` models into `Phase1`.
+
+## Full Text Identification
+Due to the design of Redshift, it is not currently possible to have variable-length columns. This means that any text column must have a pre-defined maximum number of characters. Our SQL table schema generator sets a maximum column size of 256 characters, however there will clearly be cases where this is insufficient. To handle these cases, we have a pipeline step that extracts the full text of any fields that have been flagged as being potentially too long to fit in a single Redshift column.
+
+The full text schema document follows the same format as the identifier document, indicating the tables and columns that contain long strings. The Canvas Data full text specification file can be seen at [schema/canvas/full_text_tables.json](https://github.com/penzance/harvard-data-tools/blob/master/schema/canvas/full_text_tables.json).
+
+The code generator creates a set of Hive SQL statements that extract and store the full text fields. These statements are executed during the `CopyFullText` data pipeline step.
+
+## Schema Extensions
+Once we have stripped out identifiers, we have the ability to add arbitrary data to schema records.

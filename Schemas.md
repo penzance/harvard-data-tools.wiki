@@ -25,7 +25,12 @@ Depending on the data set, we may not own the specification of the schema (for e
 
 The Canvas Data schema overrides file can be seen at [schema/canvas/phase0_schema_overrides.json](https://github.com/penzance/harvard-data-tools/blob/master/schema/canvas/phase0_schema_overrides.json). It uses the same format as the base schema, and modifies the schema using map semantics (i.e. any new fields are added, and any fields with matching names are overwritten).
 
+The code generator produces a set of Java classes that represent the combination of the base schema with any overrides applied. In the Canvas Data generated code, these models are designated as `Phase0`.
 
+## Identity Removal
+The second step in schema transformation is removing any personally-identifiable information (PII). We define PII as any field that either uniquely identifies an individual (such as name or e-mail address), or acts as a key into some external system that could uniquely identify an individual (such as Harvard University ID or a Canvas user ID). We split out this information into the `pii.identity_map` table in Redshift so that it is available on request, but is not part of the standard data set.
 
-* Missing enum values
-* PII field definitions
+Identifying fields are specified for each data set in an additional JSON schema file. The format of the identifier JSON document is described in the class documentation for (`IdentitySchema`)[https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/schema/identity/IdentitySchema.java]. 
+The Canvas Data identifier specification file can be seen at [schema/canvas/phase1_identifiers.json](https://github.com/penzance/harvard-data-tools/blob/master/schema/canvas/phase1_identifiers.json).
+
+The code generator produces a second set of Java model classes that represent the `Phase0` models with PII fields replaced by `researchUuid` fields. These models are designated as `Phase1`. It also generates a set of Hadoop Map/Reduce jobs that will be used by the identity management stages of the data pipeline to transform `Phase0` models into `Phase1`.

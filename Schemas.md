@@ -1,6 +1,6 @@
 Each data source in the Harvard Data Tools system is defined by a set of schema documents. The schema drives all the dataset-specific aspects of the system (such as the generated SDKs, scrubbing personal identifiers or scheduling pipeline steps).
 
-
+The full set of schemas are used by the code generator, and are specified by the dataset-specific [`CodeGenerator`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/generator/CodeGenerator.java) subtype. The algorithm for transforming the schema can be seen in the `transformSchema` method of that class.
 
 ## The Base Data Schema
 

@@ -1,2 +1,31 @@
+Each data source in the Harvard Data Tools system is defined by a set of schema documents. The schema drives all the dataset-specific aspects of the system (such as the generated SDKs, scrubbing personal identifiers or scheduling pipeline steps).
+
+
+
+## The Base Data Schema
+
+The base schema for a data set describes the format of the data at the end of Phase 0. The schema is a JSON document that uses the same definition format as Instructure's Canvas Data (see  [Instructure's data API guide](https://portal.inshosteddata.com/docs/api) for a description of the schema). The base schema outlines the tables, fields and data types that make up the complete data set, while additional JSON documents describe the transformations that must be applied to the data set at various steps in the pipeline.
+
+We use one extension (or refinement) to the Canvas Data schema format for the case of Enum types (i.e. data fields with a String type that can only hold a fixed set of values). Since we want to be able to use enums as part of our validation step for any data set, we need a machine-readable representation of a field's possible values. Basing our implementation on Instructure's schema documents, we require that enum values are specified in the description of an enum field, with each value enclosed in quote marks. Thus, we can extract enum values from the following field definition:
+```json
+    "module_completion_requirement_dim": {
+      "columns" : [
+        {
+          "name" : "requirement_type",
+          "type": "enum",
+          "description" : "Possible values are 'min_score', 'must_contribute', 'must_mark_done', 'must_submit', 'must_view'."
+        }
+      ]
+    }
+```
+The majority of enums in the Canvas Data schema are specified using this pattern. For those that are not, we use the schem override mechanism described in the next section to amend the schema with valid enum values.
+
+## Schema Overrides
+Depending on the data set, we may not own the specification of the schema (for example, the Canvas Data schema is defined by Instructure to describe the set of data tables at a given point in time). This can potentially cause issues if there is an error or omission in the upstream schema definition, since there will likely be a delay between our notifying the provider of the issue and seeing it resolved. The schema override JSON file allows us to make changes to the schema on the fly, updating information after downloading the schema from the original source but before running any code generators.
+
+The Canvas Data schema overrides file can be seen at [schema/canvas/phase0_schema_overrides.json](https://github.com/penzance/harvard-data-tools/blob/master/schema/canvas/phase0_schema_overrides.json). It uses the same format as the base schema, and modifies the schema using map semantics (i.e. any new fields are added, and any fields with matching names are overwritten).
+
+
+
 * Missing enum values
 * PII field definitions

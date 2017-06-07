@@ -44,7 +44,6 @@ There is a set of fixed resources that are required on AWS. For convenience, we 
 * [S3 Configuration](S3Config)
 * [Lambda](Lambda)
 * [DynamoDB](DynamoDB)
-* [IAM](IAM)
 * [Secure Configuration](SecureConfig)
 * [Dataset Configuration](DatasetConfig)
 
@@ -53,9 +52,7 @@ There is a set of fixed resources that are required on AWS. For convenience, we 
 * [Python Helper Scripts](PythonScripts)
 
 ## Redshift
-* [Redshift Cluster](RedshiftCluster)
 * [Redshift Layout](RedshiftLayout)
-* [Redshift Users](RedshiftUsers)
 
 ## Monitoring and Administration
 * [Harvard Data Tools Monitor](https://github.com/penzance/hdt_monitor)

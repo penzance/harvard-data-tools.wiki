@@ -6,7 +6,6 @@ The Harvard Data Tools project is an extract, transform and load system which ta
 The project contains code to process and store data from a number of different platforms. Each data set is assigned a separate schema in Redshift, allowing multiple data sets to be generated from the same platform (for example, we can have one data set from edx.org, and another from edge.edx.org).
 
 * [Canvas](Canvas)
-* [EdX](EdX)
 * [Matterhorn](Matterhorn)
 
 ## Workflow
@@ -61,9 +60,3 @@ There is a set of fixed resources that are required on AWS. For convenience, we 
 ## Monitoring and Administration
 * [Harvard Data Tools Monitor](https://github.com/penzance/hdt_monitor)
 * [Logging](Logging)
-
-## Common Tasks
-* [Add a new dataset](AddDataset)
-* [Add a new Redshift user](AddUser) 
-* [Process an unusually-large data dump](Megadump)
-* [Handling an updated schema](SchemaUpdate)

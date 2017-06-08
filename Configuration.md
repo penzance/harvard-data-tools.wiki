@@ -94,4 +94,57 @@ archive_path=/
 scratch_dir=/tmp/data
 ```
 
-* Infrastructure properties
+## Infrastructure Properties
+The final set of property files represent AWS hardware configurations, including authorized bid prices for EC2 instances. Generally it is the responsibility of the dataset-specific bootstrap lambda function to determine which hardware configuration to use for a particular pipeline run (for example, the Canvas bootstrap lambda defaults to use the small infrastructure versions unless it detects a [megadump](Megadump), in which case it will scale up to use the large version). The bootstrap function simply appends the necessary infrastructure configuration to the config string before passing it on to subsequent parts of the pipeline.
+
+The following are example infrastructure files; they may not be appropriate for all deployments, and are likely to change over time:
+### `tiny_phase_0.properties`
+```properties
+phase_0_terminate_after=4 Hours
+phase_0_instance_type=m3.xlarge
+phase_0_bid_price=bid-price
+phase_0_threads=1
+phase_0_heap_size=12G
+phase_0_availability_zone_group=us-east-1e
+```
+### `tiny_emr.properties`
+```properties
+emr_terminate_after=4 Hours
+emr_availability_zone_group=us-east-1e
+
+emr_master_instance_type=m3.xlarge
+emr_master_bid_price=bid-price
+
+emr_core_instance_type=m3.xlarge
+emr_core_instance_count=0
+emr_core_bid_price=bid-price
+
+emr_task_instance_type=m3.xlarge
+emr_task_instance_count=0
+emr_task_bid_price=bid-price
+```
+### `large_phase_0.properties`
+```properties
+phase_0_terminate_after=4 Hours
+phase_0_instance_type=i2.8xlarge
+phase_0_bid_price=bid-price
+phase_0_threads=64
+phase_0_heap_size=32G
+phase_0_availability_zone_group=us-east-1b
+```
+### `large_emr.properties`
+```properties
+emr_terminate_after=8 Hours
+emr_availability_zone_group=us-east-1e
+
+emr_master_instance_type=i2.8xlarge
+emr_master_bid_price=bid-price
+
+emr_core_instance_type=i2.8xlarge
+emr_core_bid_price=bid-price
+emr_core_instance_count=2
+
+emr_task_instance_type=m3.xlarge
+emr_task_instance_count=20
+emr_task_bid_price=bid-price
+```

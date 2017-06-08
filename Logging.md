@@ -1,3 +1,9 @@
+Maintaining a system that runs on the AWS data pipeline is complicated by the various services' logging behaviors. Where possible we have tried to gather logs into a small number of locations, allowing easier access, but this is not perfect and there are times when it is necessary to dig through the infrastructure to track down logs.
+
+It is strongly recommended that a deployment of the Harvard Data Tools include an instance of the [hdt-monitor Django app](HDTMonitor), since it interfaces with the AWS APIs to pull together as much logging information as possible into a single screen.
+
+## CloudWatch Logs
+The majority of custom infrastructure in the Harvard Data Tools platform is designed to send logging data to CloudWatch. The log files generated for the various steps are shown below:
 [[https://github.com/penzance/harvard-data-tools/blob/master/documentation/Logging.png|alt=Logging]]
 
 ## HDFS Logs

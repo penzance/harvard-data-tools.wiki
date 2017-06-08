@@ -1,1 +1,3 @@
-HTD Monitor
+The Harvard Data Tools Monitor (HDT Monitor) is an optional Django app that can be installed to accompany the HDT platform. It has two main functions: it parses and displays Canvas Data dump information including available data and schemas, and it monitors running pipeline jobs to offer shortcuts to AWS console pages, log files and so on.
+
+The HDT monitor code is available at [https://github.com/penzance/hdt_monitor](https://github.com/penzance/hdt_monitor).

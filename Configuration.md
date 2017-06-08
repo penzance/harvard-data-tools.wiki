@@ -1,3 +1,67 @@
-* secure.properties
+The data pipeline is a large and complex system with many configurable settings. In order to isolate the configuration from the code, we have a single standardized mechanism to store all configuration settings in Java [`.property`](https://docs.oracle.com/javase/8/docs/api/java/util/Properties.html) files on S3. We break up the properties by category to make the files more maintainable, and to allow for different settings for different data sources.
+
+Throughout the system, references to property files are passed in a pipe-delimited format. Thus, any part of the system may receive a command-line argument of the format:
+```
+s3://bucket/dev/secure.properties|s3://bucket/dev/canvas.properties|s3://bucket/infrastructure/large_emr.properties
+```
+and parse the contents to find the complete set of configuration settings for the data pipeline run.
+
+The base class for configuration settings is [`DataConfig`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/DataConfig.java), and each data source provides a customized set of extensions (such as [`CanvasDataConfig`](https://github.com/penzance/harvard-data-tools/blob/master/java/canvas_data_client/src/main/java/edu/harvard/data/canvas/CanvasDataConfig.java) or [`MatterhornDataConfig`](https://github.com/penzance/harvard-data-tools/blob/master/java/matterhorn_data_client/src/main/java/edu/harvard/data/matterhorn/MatterhornDataConfig.java)). These extensions allow for dataset-specific configuration settings to be added in a modular way.
+
+The following sections describe the files that we use for Harvard's deployment of the data system. The way that the settings are split between files is largely a matter of preference, so long as all necessary settings are available in the complete set of property files. We maintain separate configuration files for our production and dev environments, allowing us to switch between environments when launching a run simply by modifying the config string that we pass to the bootstrap lambda function.
+
+## secure.properties
+The `secure.properties` file contains the majority of standard settings for our system. Note that this file contains passwords and secret keys, and so must be stored in a bucket with limited access.
+```properties
+git_tag_or_branch=master
+
+data_pipeline_role=iam-role
+data_pipeline_resource_role_arn=iam-role-arn
+data_pipeline_creator_role_arn=iam-role-arn
+subnet_id=vpc-subnet-id
+
+datasets_dynamo_table=dynamo-table
+pipeline_dynamo_table=dynamo-table
+lease_dynamo_table=dynamo-table
+identity_lease=lease-id
+identity_lease_length_seconds=3600
+
+log_bucket=s3-bucket
+code_bucket=s3-bucket
+working_bucket=s3-bucket
+report_bucket=s3-bucket
+full_text_bucket=s3-bucket
+scratch_dir=/dev/shm/hdt
+hdt_monitor_url=https://hdt_monitor.example.com
+
+redshift_cluster=redshift-cluster-id
+redshift_server=redshift-cluster-url
+redshift_database=database-name
+redshift_port=port
+redshift_user_name=database-user
+redshift_password=database-password
+
+aws_key_id=key-id
+aws_secret_key=secret-key
+
+failure_sns_arn=sns-arn
+success_sns_arn=sns-arn
+completion_sns_arn=sns-arn
+
+emr_release_label=emr-4.5.0
+emr_maximum_retries=2
+
+phase_0_ami=ami-a4827dc9
+phase_0_security_group=security-group-id
+
+identity_oracle_server=db.example.com
+identity_oracle_port=port
+identity_oracle_sid=db-sid
+identity_oracle_user_name=db-user
+identity_oracle_password=db-password
+identity_oracle_schema=db-schema
+identity_oracle_view=db-view
+```
+
 * dataset-specific properties
 * Infrastructure properties

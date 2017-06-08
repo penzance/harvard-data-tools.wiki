@@ -45,11 +45,13 @@ Each Harvard Data Tools environment (such as development or production) uses thr
 We use Amazon's [Lambda](https://aws.amazon.com/lambda/) no-server code execution platform to perform some setup and cleanup tasks. See the [Lambda page](Lambda) for details.
 
 ### Phase 0 Elastic Compute Cloud Instance
-The initial download and verify phase that takes data from some external source and converts it to an appropriate internal representation occurs on an [EC2](https://aws.amazon.com/ec2/) instance. As with all EC2 instance that we use in the data processing infrastructure, we take advantage of spot pricing to minimize our compute costs. 
+The initial download and verify phase that takes data from some external source and converts it to an appropriate internal representation occurs on an [EC2](https://aws.amazon.com/ec2/) instance. As with all EC2 instance that we use in the data processing infrastructure, we take advantage of spot pricing to minimize our compute costs (see [Configuration](Configuration) for information on the spot price bidding mechanism.
 
 ### Data Pipeline
-Amazon's [Data Pipeline](https://aws.amazon.com/datapipeline/) service
+Amazon's [Data Pipeline](https://aws.amazon.com/datapipeline/) is an orchestration service that coordinates work across compute and storage resources to transform and store data. We [dynamically create](PipelineSetup) data pipeline instances to target the specific work that has to be performed for a given data set.
 
 ### Elastic Map Reduce Cluster
-The 
-
+The transformation work that takes place within the data pipeline is specified as a series of [EMR](https://aws.amazon.com/emr/) steps. We use three types of EMR activity:
+* **Shell** activities execute a series of terminal commands. While the commands themselves run only on a single node of the cluster, they generally trigger background jobs that make use of all cluster nodes. For example, we use a shell activity to copy data from S3 to the Hadoop File System (HDFS).
+* **Hadoop** jobs use the [Apache Hadoop](http://hadoop.apache.org/) map/reduce framework to run transformations across large amounts of data concurrently.
+* **Hive** jobs use the [Apache Hive](https://en.wikipedia.org/wiki/Apache_Hive) SQL interface to the underlying Hadoop infrastructure to run certain jobs. We currently use Hive to extract long strings from the data files, since these operations are far simpler to specify using SQL than Hadoop.

@@ -95,7 +95,7 @@ scratch_dir=/tmp/data
 ```
 
 ## Infrastructure Properties
-The final set of property files represent AWS hardware configurations, including authorized bid prices for EC2 instances. Generally it is the responsibility of the dataset-specific bootstrap lambda function to determine which hardware configuration to use for a particular pipeline run (for example, the Canvas bootstrap lambda defaults to use the small infrastructure versions unless it detects a [megadump](Megadump), in which case it will scale up to use the large version). The bootstrap function simply appends the necessary infrastructure configuration to the config string before passing it on to subsequent parts of the pipeline.
+The final set of property files represent AWS hardware configurations, including authorized bid prices for EC2 instances. Generally it is the responsibility of the dataset-specific bootstrap lambda function to determine which hardware configuration to use for a particular pipeline run (for example, the Canvas bootstrap lambda defaults to use the small infrastructure versions unless it detects a [Megadumps](Megadump), in which case it will scale up to use the large version). The bootstrap function simply appends the necessary infrastructure configuration to the config string before passing it on to subsequent parts of the pipeline.
 
 The following are example infrastructure files; they may not be appropriate for all deployments, and are likely to change over time:
 ### `tiny_phase_0.properties`

@@ -6,11 +6,11 @@ s3://bucket/dev/secure.properties|s3://bucket/dev/canvas.properties|s3://bucket/
 ```
 and parse the contents to find the complete set of configuration settings for the data pipeline run.
 
-The base class for configuration settings is [`DataConfig`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/DataConfig.java), and each data source provides a customized set of extensions (such as [`CanvasDataConfig`](https://github.com/penzance/harvard-data-tools/blob/master/java/canvas_data_client/src/main/java/edu/harvard/data/canvas/CanvasDataConfig.java) or [`MatterhornDataConfig`](https://github.com/penzance/harvard-data-tools/blob/master/java/matterhorn_data_client/src/main/java/edu/harvard/data/matterhorn/MatterhornDataConfig.java)). These extensions allow for dataset-specific configuration settings to be added in a modular way.
+The base class for configuration settings is [`DataConfig`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/DataConfig.java), and each data source provides a customized set of extensions (such as [`CanvasDataConfig`](https://github.com/penzance/harvard-data-tools/blob/master/java/canvas_data_client/src/main/java/edu/harvard/data/canvas/CanvasDataConfig.java) or [`MatterhornDataConfig`](https://github.com/penzance/harvard-data-tools/blob/master/java/matterhorn_data_client/src/main/java/edu/harvard/data/matterhorn/MatterhornDataConfig.java)). These extensions allow for dataset-specific configuration settings to be added in a modular way. In cases where multiple files contain the same key, the file specified later in the config string will overwrite the setting from an earlier file.
 
 The following sections describe the files that we use for Harvard's deployment of the data system. The way that the settings are split between files is largely a matter of preference, so long as all necessary settings are available in the complete set of property files. We maintain separate configuration files for our production and dev environments, allowing us to switch between environments when launching a run simply by modifying the config string that we pass to the bootstrap lambda function.
 
-## secure.properties
+## Common Properties
 The `secure.properties` file contains the majority of standard settings for our system. Note that this file contains passwords and secret keys, and so must be stored in a bucket with limited access.
 ```properties
 git_tag_or_branch=master
@@ -62,6 +62,36 @@ identity_oracle_password=db-password
 identity_oracle_schema=db-schema
 identity_oracle_view=db-view
 ```
+## Dataset-Specific Properties
+We maintain a separate properties file per dataset, where the properties file is named after the dataset type. There is some overlap between the keys in the dataset config files, since some properties are fixed for all runs of a particular data set. This is acceptable, since there will never be more than one dataset-specific property file used for a given run.
 
-* dataset-specific properties
+### `canvas.properties`
+```properties
+data_source=Canvas
+dataset_name=huit_canvas
+canvas_data_api_key=canvas-data-api-key
+canvas_data_api_secret=canvas-data-api-secret
+canvas_data_host=canvas-data.example.com
+dump_info_dynamo_table=dynamo-table
+table_info_dynamo_table=dynamo-table
+main_identifier=CanvasDataID
+server_timezone=UTC
+pipeline_format=decompressed_canvas
+archive_bucket=s3-bucket
+archive_path=canvas/dumps
+```
+
+### `matterhorn.properties`
+```properties
+data_source=Matterhorn
+dataset_name=dce_matterhorn
+main_identifier=HUID
+dropbox_bucket=s3-bucket
+server_timezone=UTC
+pipeline_format=decompressed_internal
+archive_bucket=s3-bucket
+archive_path=/
+scratch_dir=/tmp/data
+```
+
 * Infrastructure properties

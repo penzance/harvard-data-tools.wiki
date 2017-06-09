@@ -2,11 +2,7 @@ All data processed by the Harvard Data Tools service follows the same overall wo
  
 [[https://github.com/penzance/harvard-data-tools/blob/master/documentation/AWSServices.png|alt=AWS Services]]
 
-All operations are performed on AWS cloud compute resources. On this page we first describe the general runtime environment, and then outline the specific steps that the platform takes when processing data.
-
-# AWS Infrastructure
-We use a number of different services to orchestrate the extraction, transformation and loading of data. Infrastructure 
-can be separated into two types:
+All operations are performed on AWS cloud compute resources. We use a number of different services to orchestrate the extraction, transformation and loading of data. The infrastructure can be separated into two types:
 * **Persistent** AWS resources are permanently available, and may contain long-term state. This includes databases and disk storage, but also logical resources such as message queues and access roles.
 * **Transient** AWS resources are created on demand, and are automatically scaled to the appropriate capacity. Transient resources are generally backed by EC2 instances and include compute clusters and orchestration tools.
 

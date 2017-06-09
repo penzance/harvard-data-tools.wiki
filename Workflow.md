@@ -60,6 +60,7 @@ The data pipeline differs from Phase 0 in that all operations are specified gene
 ## Loading Data to Redshift
 ### Copy All Tables to S3
 ### Load All Tables to Redshift
-## Pipeline Termination
-### Successful Termination
-### Failed Termination
+
+# Run Termination
+## Successful Termination
+## Failed Termination

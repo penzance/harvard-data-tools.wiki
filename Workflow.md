@@ -42,8 +42,15 @@ For simplicity, we will assume that this mechanism is used for the remainder of 
 # Phase 0
 Phase 0 is the initial step that acquires a data dump from some external source, verifies its structure and content, and formats it in a manner that is useful to the rest of the run. All Phase 0 operations are executed on the EC2 instance provisioned at the end of the Bootstrap step.
 
-Some parts of Phase 0 are specific to the data type being processed (the download and verification steps), while others are generic (the code generation and pipeline setup steps).
+Some parts of Phase 0 are specific to the data type being processed (the download and verification steps), while others are generic (the code generation and pipeline setup steps). 
+
+## Phase 0 Startup Script
+The complete set of operations for the Phase 0 EC2 instance are controlled by a startup script provided as part of the EC2 instance provisioning step performed during bootstrap. The script is broken into two parts: a set of environment variables defined in the bootstrap code, and a standard Bash script template that uses those environment variables to run Phase 0 in a data set agnostic way. The Phase 0 bootstrap script can be found at [`/bootstrap_scripts/phase-0-bootstrap.sh`](https://github.com/penzance/harvard-data-tools/blob/master/bootstrap_scripts/phase-0-bootstrap.sh)
+
+
 ## Code Generation
+The first step of both the 
+
 ## Canvas Phase 0
 ## Matterhorn Phase 0
 ## Pipeline Setup

@@ -45,11 +45,28 @@ Phase 0 is the initial step that acquires a data dump from some external source,
 Some parts of Phase 0 are specific to the data type being processed (the download and verification steps), while others are generic (the code generation and pipeline setup steps). 
 
 ## Phase 0 Startup Script
-The complete set of operations for the Phase 0 EC2 instance are controlled by a startup script provided as part of the EC2 instance provisioning step performed during bootstrap. The script is broken into two parts: a set of environment variables defined in the bootstrap code, and a standard Bash script template that uses those environment variables to run Phase 0 in a data set agnostic way. The Phase 0 bootstrap script can be found at [`/bootstrap_scripts/phase-0-bootstrap.sh`](https://github.com/penzance/harvard-data-tools/blob/master/bootstrap_scripts/phase-0-bootstrap.sh)
+The complete set of operations for the Phase 0 EC2 instance are controlled by a startup script provided as part of the EC2 instance provisioning step performed during bootstrap. The script is broken into two parts: a set of environment variables defined in the bootstrap code, and a standard Bash script template that uses those environment variables to run Phase 0 in a data set agnostic way. The Phase 0 startup script can be found at [`/bootstrap_scripts/phase-0-bootstrap.sh`](https://github.com/penzance/harvard-data-tools/blob/master/bootstrap_scripts/phase-0-bootstrap.sh)
 
+The required environment variables are:
+* `RUN_ID`: The unique identifier for the run. This must match the `run_id` stored in DynamoDB by the Phase 0 bootstrap script.
+* `DATA_SET_ID`: An identifier of the specific data dump being processed. The meaning of this field vary between data types. 
+* `DATA_SCHEMA_VERSION`: The version of the schema that should be used to process and validate the data. The meaning of this field vary between data types. 
+* `GIT_BRANCH`: The branch of this repository from which code should be pulled.
+* `HARVARD_DATA_TOOLS_BASE`: A directory on the EC2 instance to which this repository will be cloned.
+* `GENERATOR`: A python script that triggers code generation for the data type. Examples include [`/python/canvas_generate_tools.py`](https://github.com/penzance/harvard-data-tools/blob/master/python/canvas_generate_tools.py) and [`/python/matterhorn_generate_tools.py`](https://github.com/penzance/harvard-data-tools/blob/master/python/matterhorn_generate_tools.py)
+* `CONFIG_PATHS`: The [configuration path string](https://github.com/penzance/harvard-data-tools/wiki/Configuration) for the run.
+* `HARVARD_DATA_GENERATED_OUTPUT`: A directory on the EC2 instance where generated code can be stored.
+* `PHASE_0_THREADS`: The number of threads to use for the Phase0 JVM instance.
+* `PHASE_0_HEAP_SIZE`: The size of heap to use for the Phase0 JVM instance. This value should be formatted in order to pass to the [`-Xmx` parameter of a standard JVM](https://docs.oracle.com/cd/E19900-01/819-4742/abeik/index.html).
+* `PHASE_0_CLASS`: The class containing the `main` method for Phase 0.
+* `SERVER_TIMEZONE`: The timezone in which the data was generated. This is used to normalize timestamps across data dumps.
+* `CODE_MANAGER_CLASS`: The Java class that implements the abstract [`CodeManager`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/CodeManager.java) class for this data type.
+* `CREATE_PIPELINE`: Boolean flag to determine whether the Data Pipeline should run after the Phase 0 code has finished. A value of "1" means that the pipeline will run, and "0" means that it will not. The behavior for any other value is undefined.
+* `MAVEN_REPO_CACHE`: (Optional). An S3 location that contains a `.tgz` archive of a populated `~/.m2` directory. Since downloading the full set of dependencies for the code base can take some time, providing an existing copy of the files can serve as a useful optimization, particularly during development.
 
 ## Code Generation
-The first step of both the 
+The first major step in the Phase 0 setup script is to generate the SDK that will be used to parse and verify the data dump. The code generation process is controlled by the script passed to the setup script as the `$GENERATOR` parameter, and generally uses the following algorithm:
+
 
 ## Canvas Phase 0
 ## Matterhorn Phase 0

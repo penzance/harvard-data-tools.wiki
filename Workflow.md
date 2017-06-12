@@ -77,7 +77,21 @@ The code generation process is controlled by the script passed to the setup scri
 * Build the newly-generated code, using the Maven `pom.xml` file that is generated alongside the Java code.
 * Finally, build the data type specific tools code (which depends both on the client and on the generated code). The data tools code contains the majority of the data type specific code excluding the code generator, and is currently one of [`canvas_data_tools`](https://github.com/penzance/harvard-data-tools/tree/master/java/canvas_data_tools) or [`matterhorn_data_tools`](https://github.com/penzance/harvard-data-tools/tree/master/java/matterhorn_data_tools)
 
+## Phase 0 Code
+The implementation of Phase 0 varies with the data type; we currently have implementations for Canvas Data and Matterhorn. As with the Phase 0 Bootstrap script, is is recommended but not required that Phase 0 implementations extend a common abstract class [`Phase0`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/Phase0.java). This class takes care of many of the housekeeping operations and ensures that any custom code will fit cleanly into the data run.
+
+The Phase 0 process has two required outputs:
+* A set of relational data files written in a recognizable format (such as tab-delimited files) to some location in S3.
+* A JSON file written to S3 that contains an index of the data files. This JSON file must conform to the format specified by the [InputTableIndex](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/pipeline/InputTableIndex.java) class.
+
 ## Canvas Phase 0
+The [`CanvasPhase0`](https://github.com/penzance/harvard-data-tools/blob/master/java/canvas_data_tools/src/main/java/edu/harvard/data/canvas/CanvasPhase0.java) class extends the common [`Phase0`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/Phase0.java) base class, and is responsible for downloading and verifying an individual Canvas Data dump. It includes the following steps:
+* Parse the `$DATA_SET_ID` parameter that was passed in through the Phase 0 startup script to determine what data dump is to be processed.
+* Check whether the dump has already been downloaded and verified, using the DynamoDB table specified by the `dump_info_dynamo_table` config setting. If it has already been verified correctly, there is no need to download it again.
+* If it has not yet been downloaded and verified, use the Canvas Data API to download the dump to the archival S3 location specified by the `archive_bucket` config setting.
+* Check that the schema version for the dump is in the set of acceptable schemas. The allowable schema versions are listed in the `checkSchema()` method of [`CanvasPhase0`](https://github.com/penzance/harvard-data-tools/blob/master/java/canvas_data_tools/src/main/java/edu/harvard/data/canvas/CanvasPhase0.java). While this step could have been performed before downloading the data, doing it in this order ensures that the data dump has been saved in case it expires before the schema set has been updated.
+* !!!MORE STUFF.
+
 ## Matterhorn Phase 0
 ## Pipeline Setup
 ## Phase 0 Termination

@@ -94,6 +94,7 @@ The [`CanvasPhase0`](https://github.com/penzance/harvard-data-tools/blob/master/
 
 ## Matterhorn Phase 0
 ## Pipeline Setup
+https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/pipeline/DataPipelineSetup.java
 ## Phase 0 Termination
 * May end the run if downloadOnly was set.
 

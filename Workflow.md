@@ -35,7 +35,9 @@ Part of the requirement for Phase 0 (which is fulfilled by the [Phase0Bootstrap]
 * working_directory: The S3 location where intermediate files and code will be stored.
 
 ## Phase 0 Setup
-The final part of 
+The final part of the bootstrap process is kicking off the Phase 0 EC2 job. Technically, the mechanism used to run the Phase 0 code is up to the bootstrap script implementation, but bootstrap functions that derive from the base `Phase0Bootstrap` class automatically handle this step by bidding for an EC2 instance and providing a startup script that configures and triggers the Phase 0 code.
+
+For simplicity, we will assume that this mechanism is used for the remainder of the document. 
 
 # Phase 0
 Phase 0 is the initial step that acquires a data dump from some external source, verifies its structure and content, and formats it in a manner that is useful to the rest of the run. All Phase 0 operations are executed on the EC2 instance provisioned at the end of the Bootstrap step.

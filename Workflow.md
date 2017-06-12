@@ -67,6 +67,8 @@ The required environment variables are:
 ## Code Generation
 The first major step in the Phase 0 setup script is to build the tool suite and to generate the SDK that will be used to parse and verify the data dump. The dependencies between projects is shown below:
 
+[[https://github.com/penzance/harvard-data-tools/blob/master/documentation/ProjectDependencies.png|alt=ProjectDependencies]]
+
 The code generation process is controlled by the script passed to the setup script as the `$GENERATOR` parameter, and generally uses the following algorithm:
 * Build the [`pipeline-complete`](https://github.com/penzance/harvard-data-tools/tree/master/java/pipeline_complete_lambda) lambda function, which is a dependency for the `data-client`.
 * Build the [`data-client`](https://github.com/penzance/harvard-data-tools/tree/master/java/data_client), which contains the majority of the library code needed by the system.

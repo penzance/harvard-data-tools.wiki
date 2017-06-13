@@ -8,3 +8,5 @@ The steps in the data pipeline are customized to the data being processed. This 
 The final action performed by the Phase0 EC2 instance before it terminates is to use the Data Pipeline API to dynamically craft a new Data Pipeline instance for the data being processed. The code for this step can be found in the [`edu.harvard.data.pipeline`](https://github.com/penzance/harvard-data-tools/tree/master/java/data_client/src/main/java/edu/harvard/data/pipeline) package. The pipeline generator adds all necessary steps, as well as hooks to the [success or failure lambda functions](Lambda) that will trigger when the pipeline terminates.
 
 The algorithm for setting up the pipeline is defined in the [`DataPipelineSetup`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/pipeline/DataPipelineSetup.java) class.
+
+[Next: Data Pipeline Startup](PipelineStartup)

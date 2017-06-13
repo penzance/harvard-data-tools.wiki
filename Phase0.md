@@ -54,3 +54,8 @@ The [`CanvasPhase0`](https://github.com/penzance/harvard-data-tools/blob/master/
 The [`MatterhornPhase0`](https://github.com/penzance/harvard-data-tools/blob/master/java/matterhorn_data_tools/src/main/java/edu/harvard/data/matterhorn/MatterhornPhase0.java) operation takes a different approach to the Canvas Phase 0, although it is structured in the same way (extending the `Phase0` abstract class). Each day's Matterhorn data is written to a specialized S3 bucket (identified by the `dropbox_bucket` configuration setting), and is formatted as a file containing many JSON objects. Each JSON object represents an event in the system, and includes various additional fields such as the Geo-IP data for the requestor, and information on the video being viewed.
 
 During Phase 0, we parse and flatten out the various JSON objects and convert them into relational SQL tables; one each for events, videos and GeoIp data. The verification step of the Matterhorn Phase 0 remains to be implemented.
+
+## Pipeline Setup
+The final action performed by the phase 0 setup script is to generate and activate the data pipeline that will perform all remaining data processing. The pipeline creation is conditional on the `$CREATE_PIPELINE` environment variable; the pipeline will only be created if this variable is set to `1`. Skipping pipeline creation means that a given data dump will be downloaded and verified, but not processed and stored to Redshift. This can be useful either for testing Phase 0 or for downloading and verifying a large number of dumps, for example to catch up with a backlog of data, before running the pipeline only on the latest data.
+
+See [PipelineSetup](PipelineSetup) for more information on the pipeline setup phase.

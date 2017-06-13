@@ -24,3 +24,5 @@ In addition, any steps performed while the lease is active (those emphasized in 
 
 ## Lease implementation
 The lease implementation in the Harvard Data Tools platform can be found in the [`edu.harvard.data.leases` package](https://github.com/penzance/harvard-data-tools/tree/master/java/data_client/src/main/java/edu/harvard/data/leases). The main data structure is defined by the [`Lease`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/leases/Lease.java) interface, and a standard background renewal thread is defined by [`LeaseRenewalThread`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/leases/LeaseRenewalThread.java)
+
+[Next: Workflow](Workflow)

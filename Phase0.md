@@ -48,4 +48,4 @@ During Phase 0, we parse and flatten out the various JSON objects and convert th
 ## Pipeline Setup
 The final action performed by the phase 0 setup script is to generate and activate the data pipeline that will perform all remaining data processing. The pipeline creation is conditional on the `$CREATE_PIPELINE` environment variable; the pipeline will only be created if this variable is set to `1`. Skipping pipeline creation means that a given data dump will be downloaded and verified, but not processed and stored to Redshift. This can be useful either for testing Phase 0 or for downloading and verifying a large number of dumps, for example to catch up with a backlog of data, before running the pipeline only on the latest data.
 
-[Next: PipelineSetup](PipelineSetup)
+[Next: Pipeline Setup](PipelineSetup)

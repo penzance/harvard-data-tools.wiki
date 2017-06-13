@@ -15,6 +15,7 @@ The ETL process is designed to operate over many data sets, each of which is upd
 [[https://github.com/penzance/harvard-data-tools/blob/master/documentation/HighLevel.png|alt=HighLevel]]
 
 * [Infrastructure](Infrastructure)
+* [Leases](Leases)
 * [Definitions](Definitions)
 * [Bootstrap](Bootstrap)
 * [Code Generation](CodeGeneration)
@@ -28,7 +29,6 @@ The data pipeline step runs on Amazon's Elastic Map Reduce service, and performs
 
 While the phases are not required for correctness, they make it easier to reason about the various steps that occur during the pipeline run.
 * [Data Pipeline and Elastic Map Reduce (EMR) Setup](PipelineStartup)
-* [Leases](Leases)
 * [Identity Management](Identity)
 * [Full Text Extraction](FullText)
 * [Data Transformation](Transform)

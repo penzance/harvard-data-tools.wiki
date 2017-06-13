@@ -5,9 +5,6 @@ The Harvard Data Tools project is an extract, transform and load system which ta
 ## Data Sources
 The project contains code to process and store data from a number of different platforms. Each data set is assigned a separate schema in Redshift, allowing multiple data sets to be generated from the same platform (for example, we can have one data set from edx.org, and another from edge.edx.org).
 
-* [Canvas](Canvas)
-* [Matterhorn](Matterhorn)
-
 ## Workflow
 
 The ETL process is designed to operate over many data sets, each of which is updated and processed (mostly) asynchronously. On every run, the data set is downloaded, normalized, transformed and enhanced and loaded into Redshift. 
@@ -29,15 +26,15 @@ The data pipeline step runs on Amazon's Elastic Map Reduce service, and performs
 
 While the phases are not required for correctness, they make it easier to reason about the various steps that occur during the pipeline run.
 * [Data Pipeline and Elastic Map Reduce (EMR) Setup](PipelineStartup)
-* [Identity Management](Identity)
-* [Full Text Extraction](FullText)
-* [Data Transformation](Transform)
+* [Phase 1: Identity Management](Phase1)
+* [Phase 2: Full Text Extraction](Phase2)
+* [Phase 3: Data Transformation](Phase3)
 * [Storing to Redshift](RedshiftLoad)
 
 ## Code Generation
 The infrastructure is designed to cope with constantly-evolving data schemas, as more tables and fields are added to existing data sets. We generate a large amount of the code that is specific to data sets to avoid having to create masses of copied and pasted code. The Java SDKs and certain Hadoop jobs are automatically generated on each run, meaning that for most schema changes it is only necessary to update a configuration file with the changes, rather than editing Java code.
 * [Data Schemas](Schemas)
-* [Code Generators](CodeGenerators)
+* [Code Generation](CodeGeneration)
 
 ## Configuration
 There is a set of fixed resources that are required on AWS. For convenience, we maintain separate development and production instances of many structures (such as Redshift, Dynamo tables etc).
@@ -47,13 +44,8 @@ There is a set of fixed resources that are required on AWS. For convenience, we 
 * [Secure Configuration](SecureConfig)
 * [Dataset Configuration](DatasetConfig)
 
-## Code
+## Other Useful Information
 * [Java Code Structure](CodeStructure)
-* [Python Helper Scripts](PythonScripts)
-
-## Redshift
 * [Redshift Layout](RedshiftLayout)
-
-## Monitoring and Administration
 * [Harvard Data Tools Monitor](https://github.com/penzance/hdt_monitor)
 * [Logging](Logging)

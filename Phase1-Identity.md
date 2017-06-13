@@ -28,4 +28,4 @@ https://github.com/penzance/harvard-data-tools/blob/master/java/canvas_data_tool
 ### Identity Lease Release
 ### Phase 1 Move Unmodified Files
 
-[Next: Phase 2 - Full Text and Custom Processing](FullText)
+[Next: Phase 2 - Full Text and Custom Processing](Phase2)

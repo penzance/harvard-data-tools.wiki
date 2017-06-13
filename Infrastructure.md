@@ -51,3 +51,5 @@ The transformation work that takes place within the data pipeline is specified a
 * **Shell** activities execute a series of terminal commands. While the commands themselves run only on a single node of the cluster, they generally trigger background jobs that make use of all cluster nodes. For example, we use a shell activity to copy data from S3 to the Hadoop File System (HDFS).
 * **Hadoop** jobs use the [Apache Hadoop](http://hadoop.apache.org/) map/reduce framework to run transformations across large amounts of data concurrently.
 * **Hive** jobs use the [Apache Hive](https://en.wikipedia.org/wiki/Apache_Hive) SQL interface to the underlying Hadoop infrastructure to run certain jobs. We currently use Hive to extract long strings from the data files, since these operations are far simpler to specify using SQL than Hadoop.
+
+[Next: Leases](Leases)

@@ -27,7 +27,7 @@ The data pipeline step runs on Amazon's Elastic Map Reduce service, and performs
 [[https://github.com/penzance/harvard-data-tools/blob/master/documentation/PipelineOverview.png|alt=PipelineOverview]]
 
 While the phases are not required for correctness, they make it easier to reason about the various steps that occur during the pipeline run.
-* [Elastic Map Reduce (EMR) Setup](EMRSetup)
+* [Data Pipeline and Elastic Map Reduce (EMR) Setup](PipelineStartup)
 * [Leases](Leases)
 * [Identity Management](Identity)
 * [Full Text Extraction](FullText)

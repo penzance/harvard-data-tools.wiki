@@ -4,7 +4,8 @@ The data pipeline differs from Phase 0 in that all operations are specified gene
 
 ### Code Generation
 ### Pipeline Startup
-https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/pipeline/PipelineStartup.java### Copy Generated Code
+https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/pipeline/PipelineStartup.java
+### Copy Generated Code
 ### Copy Data to HDFS
 ### Setup Complete Barrier
 

@@ -10,3 +10,8 @@ The code generation process is controlled by the script passed to the setup scri
 * Build the newly-generated code, using the Maven `pom.xml` file that is generated alongside the Java code.
 * Finally, build the data type specific tools code (which depends both on the client and on the generated code). The data tools code contains the majority of the data type specific code excluding the code generator, and is currently one of [`canvas_data_tools`](https://github.com/penzance/harvard-data-tools/tree/master/java/canvas_data_tools) or [`matterhorn_data_tools`](https://github.com/penzance/harvard-data-tools/tree/master/java/matterhorn_data_tools)
 
+## Generated Code
+### Java
+### SQL
+### Bash
+### Others

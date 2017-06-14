@@ -74,9 +74,35 @@ The Canvas post-verifier uses the saved output from the pre-verifier to ensure t
 The `IdentityPostverify` step is an EMR activity. It is added to the pipeline only if the data type's `CodeManager` implementation indicates that an identity post-verifier is available. The post-verifier is implemented in Java, and so uses an instance of the [LeaseRenewalThread](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/leases/LeaseRenewalThread.java) to ensure that the pipeline retains the identity lease throughout its run.
 
 ### Copy Identity to S3
+Once the new identity map has been calculated, we are ready to write it back on Redshift. In order to load to Redshift, the data must be stored on S3, so we first move it from its current location on HDFS.
+
+The `CopyIdentityToS3` step is a shell activity that runs on the EMR head node. It uses the `s3-dist-cp` command to use the entire cluster to quickly copy data to S3. The actual command is generated when the pipeline is created, but follows the form:
+```bash
+s3-dist-cp --src=hdfs:///phase_1/identity_map --dest=s3://<working_dir>/redshift_staging/identity_map --outputCodec=gzip
+```
+
 ### After Copy Identity to S3 Lease Refresh
+Since the previous step was a shell activity, we could not inject periodic lease refresh operations. Due to the small amount of data being transferred it is highly unlikely that this lease renewal will ever fail, but if it does it will terminate the pipeline.
+
+The `AfterCopyIdentityToHdfsIdentityLeaseRefresh` step is a shell activity that uses the same [`RenewLeaseTask`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/leases/RenewLeaseTask.java) as before.
+
 ### Load Identity to Redshift
+Having guaranteed that we currently hold the identity lease (and have done since the start of the identity phase), we can now write our results back to the Redshift `pii.identity_map` table. The `LoadIdentityToRedshift` step is an SQL step that uses a script generated during the EMR startup's code generation phase and stored on S3. 
+
+The script does an incremental update of the `pii.identity_map` table. We need to update the table incrementally since our identity mapping process does not guarantee that all identities in the original map will be present in the output map (the output map is generated based on the input data; if a user does not appear in that day's dump then they will not have a record).
+
 ### Identity Lease Release
+Having updated the Redshift database, we no longer need to hold the identity lease, and so can release it to allow another pipeline to proceed into the identity phase. This is an optimization; the lease would expire within an hour and another pipeline could continue.
+
+The `IdentityLeaseRelease` step is a shell activity that runs the [`ReleaseLeaseTask`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/leases/ReleaseLeaseTask.java) on the EMR master node.
+
 ### Phase 1 Move Unmodified Files
+Any tables that contained personally-identifying information have now been processed, and have two versions on HDFS (the original is stored in `/phase_0` and the transformed versions are stored in `/phase_1`). Those tables that did not have identifying information are stored only in `/phase_0`. As a final step in Phase 1, we move those unmodified tables from `/phase_0` to `phase_1`. This way we know that all of the data that we need for Phase 2 will be available in the `/phase_1` directory, regardless of whether it was modified by phase 1 or not.
+
+The `Phase1MoveUnmodifiedFiles` step is a shell activity that runs on the EMR head node. It uses a generated script that contains a line for each unmodified table in the form:
+
+```bash
+hadoop fs -test -d /phase_0/<table> && hadoop fs -mv /phase_0/<table> /phase_1/<table>
+```
 
 [Next: Phase 2 - Full Text and Custom Processing](Phase2)

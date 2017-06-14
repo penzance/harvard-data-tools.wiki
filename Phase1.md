@@ -2,22 +2,38 @@ The identity management phase of the data pipeline is the most complex part of t
 
 This is complicated by the fact that we need to maintain some concept of identity for the data sets to make sense; a user ID may be the foreign key that links two tables together, so without it the two tables could be meaningless. Thus, we need to maintain a single reliable identifier for a given user, just one without any semantic meaning.
 
- <p>
- Additionally, we must maintain identity relationships between data sets. Just
-as user identifiers are necessary when joining tables within a data set, it is important that we be able to join disparate data sets that share a common user identifier, even though we do not want to reveal the true value of that identifier for any individual user.
+A final requirement is that, although identities generally be hidden, we must maintain the ability to re-identify users if necessary. We therefore retain the identifying data that was stripped from the system in a special `pii` schema inside [Redshift](Redshift) that allows us to map names, e-mail addresses and other identity information back to a user's research ID. We assume that some data access protocol has been followed before a researcher is given access to the `pii` schema.
 
-A final requirement is that, although identities should be obscured in the general case, we must maintain the ability to re-identify users if necessary. The process by which a researcher is authorized to see real user identities is outside the scope of the system, but there are legitimate cases where a researcher may wish to join the data produced by this system with some external data source.
-
+The identity workflow contains a number of steps, as outlined below:
 [[https://github.com/penzance/harvard-data-tools/blob/master/documentation/PipelineIdentity.png|alt=PipelineIdentity]]
 
+The the `pii` schema is a global resource, since a user's identity is consistent across all data sets, so all pipelines regardless of the data that they are processing will use the same PII data. This means that we must control access to the `pii` schema to avoid race conditions between data pipelines, which we do using a leasing protocol. See [Leases](Leases) for more information on the access control mechanism.
+
 ### Identity Lease Acquire
-https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/leases/AcquireLeaseTask.java
+The first step in the identity process is obtaining the identity lease - once the pipeline holds the lease it is able to safely operate over the `pii` schema in Redshift. The [`AcquireLeaseTask`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/leases/AcquireLeaseTask.java) class contains a small application that attempts to acquire the identity lease using the run ID for the current pipeline. The parameters to `AcquireLeaseTask` are filled in during pipeline creation, and are based on the `lease_dynamo_table`, `identity_lease` and `identity_lease_length_seconds` config settings, as well as the `run_id` generated during the initial bootstrap. The lease length should be set to a relatively long period (an hour by default).
+
+The `IdentityLeaseAcquire` step is a shell activity that runs on the EMR master node.
 ### Unload Identity
+Once the pipeline owns the identity lease, it has exclusive access to the `pii` schema. the `UnloadIdentity` step is an SQL activity that runs on the EMR cluster and uses the Redshift-specific [UNLOAD](http://docs.aws.amazon.com/redshift/latest/dg/r_UNLOAD.html) SQL keyword to copy the current contents of the `pii.identity_map` table to the S3 working directory. The SQL script is generated during the code generation phase, and read from S3. It takes the form:
+
+```sql
+UNLOAD ('SELECT * FROM pii.identity_map') TO 's3://<working_dir>/unloaded_tables/identity_map/' WITH CREDENTIALS AS 'aws_access_key_id=<key>;aws_secret_access_key=<secret>' DELIMITER '\t' NULL AS '\\N';
+```
 
 ### After Unload Identity Lease Refresh
-https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/leases/RenewLeaseTask.java
+The identity unload step generally takes a few minutes, but since it is an SQL activity we can't inject concurrent lease renewals. Instead, we renew the lease immediately afterwards. With an hour-long lease, there should be very little chance of the lease having expired while executing the previous step, but if it somehow happens that the lease is unavailable to renew this step will terminate the pipeline.
+
+The [`RenewLeaseTask`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/leases/RenewLeaseTask.java) application is similar to the `AcquireLeaseTask`, and is invoked in the same way, using configuration values passed to the data pipeline during construction. The `AfterUnloadIdentityLeaseRefresh` step is a shell activity that runs on the EMR head node.
 
 ### Copy Identity To HDFS
+Having unloaded the `pii.identity_map` table from Redshift, we then copy it to HDFS so that it can be used by the Hadoop jobs in the remainder of the identity phase. This process is similar to the `CopyDataToHdfs` step defined in the (Pipeline Startup)[PipelineStartup] phase, but loads only the identity information.
+
+The `CopyIdentityToHdfs` step is a shell activity that uses the `s3-dist-cp` command to copy the data using the entire resources of the cluster. The `identity_map` data represents incoming data and so is stored in the `/phase_0` directory on HDFS; the actual command is created during pipeline creation, but takes the form:
+
+```bash
+s3-dist-cp --src=s3://<working_dir>/unloaded_tables/identity_map --dest=hdfs:///phase_0/identity_map --outputCodec=none
+```
+
 ### After Copy Identity To HDFS Identity Lease Refresh
 https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/leases/RenewLeaseTask.java
 

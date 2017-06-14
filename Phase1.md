@@ -35,13 +35,22 @@ s3-dist-cp --src=s3://<working_dir>/unloaded_tables/identity_map --dest=hdfs:///
 ```
 
 ### After Copy Identity To HDFS Identity Lease Refresh
-https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/leases/RenewLeaseTask.java
+As before, we refresh the identity lease immediately after copying identity information to HDFS. Due to the small amount of data being transferred it is highly unlikely that this lease renewal will ever fail, but if it does it will terminate the pipeline.
+
+The `AfterCopyIdentityToHdfsIdentityLeaseRefresh` step is a shell activity that uses the same [`RenewLeaseTask`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/leases/RenewLeaseTask.java) as before.
 
 ### Identity Pre-Verify
+Since it is critical that the identity phase correctly assigns identifiers to individuals in the various data sets, we add verification code to ensure that the phase produces the expected output. Verification is optional (but recommended) and is defined per-data type by the data type's implementation of the [`CodeManager`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/CodeManager.java) interface (see [Code Structure](CodeStructure) for details on the `CodeManager` class).
 
-https://github.com/penzance/harvard-data-tools/blob/master/java/canvas_data_tools/src/main/java/edu/harvard/data/canvas/phase_1/Phase1PreVerifier.java
+Verification is split into two. The pre-verify step runs before any identity transformation operations, and gathers any relevant information from the original data files. The post-verify step then uses that saved data to compare to the output of the identity transformations to ensure that the results are as expected.
 
-https://github.com/penzance/harvard-data-tools/blob/master/java/canvas_data_tools/src/main/java/edu/harvard/data/canvas/phase_1/PreVerifyRequestsJob
+Since verification is defined differently for each data set, we will focus on the Canvas Data identity verifier on this page. The [`Phase1PreVerifier`](https://github.com/penzance/harvard-data-tools/blob/master/java/canvas_data_tools/src/main/java/edu/harvard/data/canvas/phase_1/Phase1PreVerifier.java) class is split into two parts: a synchronous portion that runs on the EMR cluster's head node, followed by a Hadoop job that runs across the entire cluster. 
+
+The first part selects a set of "interesting" users, where "interesting" is defined in terms of the number of distinct request handlers that a given user accesses (across a subset of request files, to avoid slowing performance unnecessarily by analyzing all request data). It then fetches identity information for these users directly from Redshift (recall that the current run is guaranteed to hold the identity lease at this point in the pipeline). 
+
+The second part of the Canvas pre-verifier kicks off a series of Hadoop jobs (currently limited to Request processing, but potentially expanding across other tables). The [`PreVerifyRequestsJob`](https://github.com/penzance/harvard-data-tools/blob/master/java/canvas_data_tools/src/main/java/edu/harvard/data/canvas/phase_1/PreVerifyRequestsJob) contains a mapper that iterates across all requests in the data dump and logs those that were made by interesting users. There is no reduce job; the post-verifier will use the output of the mapper directly to verify that the interesting users' requests were correctly de-identified.
+
+The `IdentityPreverify` step is an EMR activity. It is added to the pipeline only if the data type's `CodeManager` implementation indicates that an identity pre-verifier is available.
 
 ### Identity Map Hadoop
 

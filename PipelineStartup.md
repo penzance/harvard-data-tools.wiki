@@ -27,6 +27,8 @@ The `CopyGeneratedCode` step is a shell activity that uses the AWS command-line 
 ### Copy Data to HDFS
 Before any data can be operated on by the Hadoop cluster, it must be present on the distributed [Hadoop File System (HDFS)](https://hadoop.apache.org/docs/r1.2.1/hdfs_design.html) that is implemented on the EMR cluster. Rather than loading data on-demand from S3 to HDFS, we use a single operation to copy the entire output of Phase 0 to the cluster. Not only does this simplify later steps by ensuring that the data is immediately available, but it also lets us fail quickly if we have incorrectly sized our cluster and don't have enough HDFS space for the data.
 
+All incoming data is loaded into HDFS in the `/phase_0' directory, with files stored in a sub-directory per table. The data in this location is understood to be the state of the data as it exists at the end of phase 0; later steps will output to their own directories (so the output of phase 1 will be stored in `/phase_1`, and so on).
+
 The `CopyDataToHdfs` step is a shell activity that uses the EMR-specific `s3-dist-cp` command to parallelize the copy operation across the EMR cluster. The files to be copied are specified by the generated `s3_to_hdfs_manifest.gz` file (accessed via the EMR master node's file system, allowing this step to run in parallel with the `CopyGeneratedCode` step).
 
 ### Setup Complete Barrier

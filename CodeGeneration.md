@@ -1,17 +1,36 @@
-The dependencies between projects is shown below:
-
-[[https://github.com/penzance/harvard-data-tools/blob/master/documentation/ProjectDependencies.png|alt=ProjectDependencies]]
-
-The code generation process is controlled by the script passed to the setup script as the `$GENERATOR` parameter, and generally uses the following algorithm:
-* Build the [`pipeline-complete`](https://github.com/penzance/harvard-data-tools/tree/master/java/pipeline_complete_lambda) lambda function, which is a dependency for the `data-client`.
-* Build the [`data-client`](https://github.com/penzance/harvard-data-tools/tree/master/java/data_client), which contains the majority of the library code needed by the system.
-* Build the data type specific client code, which includes the code generator. At present, this is one of [`canvas_data_client`](https://github.com/penzance/harvard-data-tools/tree/master/java/canvas_data_client) or [`matterhorn_data_client`](https://github.com/penzance/harvard-data-tools/tree/master/java/matterhorn_data_client)
-* Now that the code generator has been built, we can run the generator to generate the SDK and other tools. The newly-generated code is stored in the location passed in by the `$HARVARD_DATA_GENERATED_OUTPUT` environment variable.
-* Build the newly-generated code, using the Maven `pom.xml` file that is generated alongside the Java code.
-* Finally, build the data type specific tools code (which depends both on the client and on the generated code). The data tools code contains the majority of the data type specific code excluding the code generator, and is currently one of [`canvas_data_tools`](https://github.com/penzance/harvard-data-tools/tree/master/java/canvas_data_tools) or [`matterhorn_data_tools`](https://github.com/penzance/harvard-data-tools/tree/master/java/matterhorn_data_tools)
+The code generator is a central feature of the data tools platform. By generating different code for each data set we can: 
+* Abstract the schema data for any given data set, making the data pipeline completely agnostic to the data set that it is processing. 
+* Handle changes to a schema automatically, since code can always be generated using the latest version of a schema.
+* Verify and type-check incoming data using Java's type system to ensure that data can be cleanly parsed.
+* Customize SQL commands and bash scripts to take account of the properties of a specific data dump (such as the presence or absence of certain data tables, whether tables are presented as complete or partial, and so on).
 
 ## Generated Code
-### Java
-### SQL
+There is a variety of generated code used at different phases in the data processing workflow. All code generation is controlled by the [`CodeGenerator`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/generator/CodeGenerator.java) class and its subtypes. Each data type implements a subtype of `CodeGenerator` (so there is a [`CanvasCodeGenerator`](https://github.com/penzance/harvard-data-tools/blob/master/java/canvas_data_client/src/main/java/edu/harvard/data/canvas/CanvasCodeGenerator.java) and a [`MatterhornCodeGenerator`](https://github.com/penzance/harvard-data-tools/blob/master/java/matterhorn_data_client/src/main/java/edu/harvard/data/matterhorn/MatterhornCodeGenerator.java) class. These subclasses provide the data type specific information that drives the code generator (such as the locations of schema files, preferred package and class name formats, and so on).
+
+Code generation happens in two stages. The first basic code generation step runs when the [phase 0 EC2 instance](https://github.com/penzance/harvard-data-tools/wiki/Phase0) first starts up. This generates the Java tools described below (although generally only the language bindings are required for phase 0. The second code generation phase runs when the data pipeline's EMR cluster starts up, and takes as an additional input an [`InputTableIndex`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/pipeline/InputTableIndex.java) that was generated at the end of phase 0. This details the specific tables and files that make up the data dump, and allows the generator to customize the SQL and Bash scripts that will be used during the pipeline's run.
+
+Generated code is not checked in to Github; it is created on-demand when needed.
+
+## Java
+By far the largest piece of generated code in the system are the Java SDKs. These are [maven](https://maven.apache.org/)-based Java projects that provide Java-language versions of the tables and fields that make up the data schema, as well as the table-specific Hadoop jobs that are required for identity processing in [phase 1](Phase1).
+
+## Language Bindings
+The Java language bindings are translations of the [data schemas](Schemas) into Java classes, along with standard methods for parsing and formatting tables. Language bindings are generated by the [`JavaBindingGenerator`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/generator/JavaBindingGenerator.java) class.
+
+A binding package contains one class per data table, and the code generator creates one binding package for each processing phase. Thus, generating code for the Canvas data schema results in four representations of the `requests` table:
+* **`Phase0Requests`** is a direct translation of the `requests` table schema defined by Instructure (with any changes caused by the Phase 0 overrides schema, as described on the [schemas](Schemas) page).
+* **`Phase1Requests`** contains the fields that make up the `requests` table after being processed in phase 1. This class has two new fields (`userIdResearchUuid` and `realUserIdResearchUuid`) that replace the identifying fields in the original schema (`userId` and `realUserId`).
+* **`Phase2Requests`** contains the representation of the `requests` table after the first round of Hadoop jobs (discussed on the [phase 2](Phase2) page. Structurally this class is identical to `Phase1Requests`. However there is an additional class generated in the `phase2` package: `Phase2AdminRequests` which contains the output of the [`AdminRequestJob`](https://github.com/penzance/harvard-data-tools/blob/master/java/canvas_data_tools/src/main/java/edu/harvard/data/canvas/phase_2/AdminRequestJob.java).
+* **`Phase3Requests`** contains any changes to the `requests` schema required by the Hadoop jobs in phase 3. At present there are no such changes, so `Phase3Requests` is identical to `Phase2Requests`.
+
+Since we generate language bindings for each phase in processing, there is a great deal of redundancy between generated classes (most tables are not transformed between phases, particularly later in the pipeline). However by using distinct types for each phase it is simple to statically check that Java jobs are referring to the correct data for the phase in which they run.
+
+## Hadoop Jobs
+There are two Hadoop jobs generated for each table that contains personally identifiable information (PII). We determine which tables and fields contain PII based on the schema specifications described on the [schemas](Schemas) page. The work performed by these jobs are described in detail in the documentation for [phase 1](Phase1):
+* The **identity map** Hadoop job is generated by the [`IdentityMapperGenerator`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/generator/IdentityMapperGenerator.java) class, and is used to produce a mapping from the data set's main identifier (the Canvas Data ID for Canvas Data, or HUID for Matterhorn) to an identity map that contains all known identifiers for that user.
+* The **identity scrub** Hadoop job is generated by the [`IdentityScrubberGenerator`](https://github.com/penzance/harvard-data-tools/blob/master/java/data_client/src/main/java/edu/harvard/data/generator/IdentityScrubberGenerator.java), and transforms a `Phase0` language binding object into a `Phase1` object, removing any PII fields and replacing them with research IDs.
+
 ### Bash
+
+### SQL
 ### Others
